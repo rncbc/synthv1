@@ -2347,7 +2347,7 @@
           <item>
            <widget class="synthv1widget_check" name="Dyn1CompressKnob">
             <property name="toolTip">
-             <string>Dynamic Compressor</string>
+             <string>Dynamic Compressor/EQ</string>
             </property>
             <property name="text">
              <string>Compress</string>

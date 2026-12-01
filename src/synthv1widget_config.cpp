@@ -79,17 +79,21 @@ synthv1widget_config::synthv1widget_config (
 	m_pStyle = nullptr;
 
 	// Dialog dirty flags.
-	m_iDirtyCustom   = 0;
-	m_iDirtyTuning   = 0;
-	m_iDirtyControls = 0;
-	m_iDirtyPrograms = 0;
-	m_iDirtyPresets  = 0;
-	m_iDirtyOptions  = 0;
+	m_iDirtyCustom    = 0;
+	m_iDirtyTuning    = 0;
+	m_iDirtyControls  = 0;
+	m_iDirtyPrograms  = 0;
+	m_iDirtyPresets   = 0;
+	m_iDirtyEQPresets = 0;
+	m_iDirtyOptions   = 0;
 
 	// Whether presets exist...
 	m_bPresets = false;
 
 	m_iLoadPreset = 0;
+
+	// EQ preset local copies.
+	m_iDefaultEQPreset = 0;
 
 	// Setup options...
 	synthv1_config *pConfig = synthv1_config::getInstance();
@@ -143,6 +147,12 @@ synthv1widget_config::synthv1widget_config (
 		const int iTuningTab = (m_pSynthUi->isTuningEnabled() ? 1 : 0);
 		m_ui.TuningTabBar->setCurrentIndex(iTuningTab);
 		tuningTabChanged(iTuningTab);
+		// EQ presets — take a local deep copy...
+		m_eq_presets = pConfig->eq_presets;
+		synthv1_eq_preset slot;
+		compressEQPreset(slot, tr("Compress/EQ Legacy"));
+		m_eq_presets.prepend(slot);
+		m_iDefaultEQPreset = pConfig->iDefaultEQPreset;
 	}
 
 	// Signal/slots connections...
@@ -272,6 +282,56 @@ synthv1widget_config::synthv1widget_config (
 		SIGNAL(activated(int)),
 		SLOT(tuningChanged()));
 
+	// EQ preset slots...
+	QObject::connect(m_ui.CompressEQPresetNameLineEdit,
+		SIGNAL(textEdited(const QString&)),
+		SLOT(compressEQPresetNameChanged(const QString&)));
+	QObject::connect(m_ui.CompressEQPresetListWidget,
+		SIGNAL(currentRowChanged(int)),
+		SLOT(compressEQPresetCurrentChanged()));
+	QObject::connect(m_ui.CompressEQPresetAddToolButton,
+		SIGNAL(clicked()),
+		SLOT(compressEQPresetAddItem()));
+	QObject::connect(m_ui.CompressEQPresetDeleteToolButton,
+		SIGNAL(clicked()),
+		SLOT(compressEQPresetDeleteItem()));
+	QObject::connect(m_ui.CompressEQPresetDefaultToolButton,
+		SIGNAL(clicked()),
+		SLOT(compressEQPresetDefaultItem()));
+	QObject::connect(m_ui.CompressEQAttackSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQReleaseSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQLowFreqSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQLowQSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQLowGainSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQMidFreqSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQMidQSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQMidGainSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQHighFreqSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQHighQSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+	QObject::connect(m_ui.CompressEQHighGainSpinBox,
+		SIGNAL(valueChanged(double)),
+		SLOT(compressEQPresetItemChanged()));
+
 	// Custom themes slots...
 	QObject::connect(m_ui.CustomColorThemeComboBox,
 		SIGNAL(activated(int)),
@@ -310,6 +370,11 @@ synthv1widget_config::synthv1widget_config (
 	QObject::connect(m_ui.DialogButtonBox,
 		SIGNAL(rejected()),
 		SLOT(reject()));
+
+	// Populate EQ preset list widget.
+	compressEQPresetRefresh();
+
+	m_ui.CompressEQPresetListWidget->setCurrentRow(m_iDefaultEQPreset);
 
 	// Done.
 	stabilize();
@@ -930,6 +995,240 @@ void synthv1widget_config::optionsChanged (void)
 }
 
 
+// Compress/EQ preset non-slots.
+
+// Repopulate QListWidget from local eq_presets; mark default suffix.
+void synthv1widget_config::compressEQPresetRefresh (void)
+{
+	const bool bBlockSignals
+		= m_ui.CompressEQPresetListWidget->blockSignals(true);
+
+	const int index = m_ui.CompressEQPresetListWidget->currentRow();
+	m_ui.CompressEQPresetListWidget->clear();
+	const int npresets = m_eq_presets.count();
+	for (int i = 0; i < npresets; ++i) {
+		const synthv1_eq_preset& slot = m_eq_presets.at(i);
+		QString sLabel = slot.name;
+		if (m_iDefaultEQPreset == i) {
+			sLabel += ' ';
+			sLabel += tr("(default)");
+		}
+		m_ui.CompressEQPresetListWidget->addItem(sLabel);
+	}
+
+	if (index >= 0 && index < m_ui.CompressEQPresetListWidget->count())
+		m_ui.CompressEQPresetListWidget->setCurrentRow(index);
+
+	m_ui.CompressEQPresetListWidget->blockSignals(bBlockSignals);
+}
+
+
+// Fill-in a new default item.
+void synthv1widget_config::compressEQPreset (
+	synthv1_eq_preset& slot, const QString& sName ) const
+{
+	slot.name    = sName;
+	slot.attack  = 3.6f;
+	slot.release = 150.0f;
+	slot.low     = {  100.0f, 1.0f, 6.0f };
+	slot.mid     = { 1000.0f, 1.0f, 3.0f };
+	slot.high    = {10000.0f, 1.0f, 4.0f };
+}
+
+
+// Check whether an existing Compress/EQ item already exists.
+int synthv1widget_config::compressEQPresetIndex ( const QString& sName ) const
+{
+	int index = 0;
+	QListIterator<synthv1_eq_preset> iter(m_eq_presets);
+	while (iter.hasNext()) {
+		if (iter.next().name == sName)
+			return index;
+		++index;
+	}
+
+	return -1;
+}
+
+
+// Compress/EQ preset slots.
+
+void synthv1widget_config::compressEQPresetNameChanged ( const QString& sName )
+{
+	const int index = compressEQPresetIndex(sName);
+	if (index >= 0)
+		m_ui.CompressEQPresetListWidget->setCurrentRow(index);
+
+	compressEQPresetChanged();
+}
+
+
+// Load the selected list row's values into the edit widgets.
+void synthv1widget_config::compressEQPresetCurrentChanged (void)
+{
+	const int index = m_ui.CompressEQPresetListWidget->currentRow();
+	if (index < 0 || index >= m_eq_presets.count()) {
+		stabilize();
+		return;
+	}
+
+	const synthv1_eq_preset& slot = m_eq_presets.at(index);
+
+	// Block signals to avoid spurious eqPresetChanged() calls while loading.
+	m_ui.CompressEQPresetNameLineEdit->blockSignals(true);
+	m_ui.CompressEQPresetNameLineEdit->setText(slot.name);
+	m_ui.CompressEQPresetNameLineEdit->blockSignals(false);
+
+	m_ui.CompressEQAttackSpinBox->blockSignals(true);
+	m_ui.CompressEQAttackSpinBox->setValue(double(slot.attack));
+	m_ui.CompressEQAttackSpinBox->blockSignals(false);
+
+	m_ui.CompressEQReleaseSpinBox->blockSignals(true);
+	m_ui.CompressEQReleaseSpinBox->setValue(double(slot.release));
+	m_ui.CompressEQReleaseSpinBox->blockSignals(false);
+
+	m_ui.CompressEQLowFreqSpinBox->blockSignals(true);
+	m_ui.CompressEQLowFreqSpinBox->setValue(double(slot.low.freq));
+	m_ui.CompressEQLowFreqSpinBox->blockSignals(false);
+
+	m_ui.CompressEQLowQSpinBox->blockSignals(true);
+	m_ui.CompressEQLowQSpinBox->setValue(double(slot.low.q));
+	m_ui.CompressEQLowQSpinBox->blockSignals(false);
+
+	m_ui.CompressEQLowGainSpinBox->blockSignals(true);
+	m_ui.CompressEQLowGainSpinBox->setValue(double(slot.low.gain));
+	m_ui.CompressEQLowGainSpinBox->blockSignals(false);
+
+	m_ui.CompressEQMidFreqSpinBox->blockSignals(true);
+	m_ui.CompressEQMidFreqSpinBox->setValue(double(slot.mid.freq));
+	m_ui.CompressEQMidFreqSpinBox->blockSignals(false);
+
+	m_ui.CompressEQMidQSpinBox->blockSignals(true);
+	m_ui.CompressEQMidQSpinBox->setValue(double(slot.mid.q));
+	m_ui.CompressEQMidQSpinBox->blockSignals(false);
+
+	m_ui.CompressEQMidGainSpinBox->blockSignals(true);
+	m_ui.CompressEQMidGainSpinBox->setValue(double(slot.mid.gain));
+	m_ui.CompressEQMidGainSpinBox->blockSignals(false);
+
+	m_ui.CompressEQHighFreqSpinBox->blockSignals(true);
+	m_ui.CompressEQHighFreqSpinBox->setValue(double(slot.high.freq));
+	m_ui.CompressEQHighFreqSpinBox->blockSignals(false);
+
+	m_ui.CompressEQHighQSpinBox->blockSignals(true);
+	m_ui.CompressEQHighQSpinBox->setValue(double(slot.high.q));
+	m_ui.CompressEQHighQSpinBox->blockSignals(false);
+
+	m_ui.CompressEQHighGainSpinBox->blockSignals(true);
+	m_ui.CompressEQHighGainSpinBox->setValue(double(slot.high.gain));
+	m_ui.CompressEQHighGainSpinBox->blockSignals(false);
+
+	stabilize();
+}
+
+
+// Append a new default item.
+void synthv1widget_config::compressEQPresetAddItem (void)
+{
+	const QString& sName
+		= m_ui.CompressEQPresetNameLineEdit->text();
+	if (sName.isEmpty())
+		return;
+
+	synthv1_eq_preset slot;
+
+	const int index = m_ui.CompressEQPresetListWidget->currentRow();
+	if (index >= 0 && index < m_eq_presets.count()) {
+		// copy current slot...
+		slot = m_eq_presets.at(index);
+		slot.name = sName;
+	} else {
+		// make default...
+		compressEQPreset(slot, sName);
+	}
+
+	m_eq_presets.append(slot);
+
+	compressEQPresetRefresh();
+
+	m_ui.CompressEQPresetListWidget->setCurrentRow(m_eq_presets.count() - 1);
+
+	compressEQPresetChanged();
+}
+
+
+// Remove the currently selected list row.
+void synthv1widget_config::compressEQPresetDeleteItem (void)
+{
+	const int index = m_ui.CompressEQPresetListWidget->currentRow();
+	if (index < 1 || index >= m_eq_presets.count())
+		return;
+
+	m_eq_presets.removeAt(index);
+
+	// Adjust default if the deleted slot was or came before the default.
+	if (m_iDefaultEQPreset == index)
+		m_iDefaultEQPreset = 0;
+	else if (m_iDefaultEQPreset > index)
+		--m_iDefaultEQPreset;
+
+	if (index >= m_eq_presets.count())
+		m_ui.CompressEQPresetListWidget->setCurrentRow(index - 1);
+
+	compressEQPresetRefresh();
+	compressEQPresetCurrentChanged();
+	compressEQPresetChanged();
+}
+
+
+// Mark (or unmark) the currently selected list row as the default EQ preset.
+void synthv1widget_config::compressEQPresetDefaultItem (void)
+{
+	const int index = m_ui.CompressEQPresetListWidget->currentRow();
+	if (index < 0 || index >= m_eq_presets.count())
+		return;
+
+	// Toggle: if already the default, clear to 0 (Off); otherwise set.
+	m_iDefaultEQPreset = (m_iDefaultEQPreset == index ? 0 : index);
+
+	compressEQPresetRefresh();
+	compressEQPresetChanged();
+}
+
+
+// Write spinbox values back into the local copy for the current row.
+void synthv1widget_config::compressEQPresetItemChanged (void)
+{
+	const int index = m_ui.CompressEQPresetListWidget->currentRow();
+	if (index < 0 || index >= m_eq_presets.count())
+		return;
+
+	synthv1_eq_preset& slot = m_eq_presets[index];
+	slot.attack    = float(m_ui.CompressEQAttackSpinBox->value());
+	slot.release   = float(m_ui.CompressEQReleaseSpinBox->value());
+	slot.low.freq  = float(m_ui.CompressEQLowFreqSpinBox->value());
+	slot.low.q     = float(m_ui.CompressEQLowQSpinBox->value());
+	slot.low.gain  = float(m_ui.CompressEQLowGainSpinBox->value());
+	slot.mid.freq  = float(m_ui.CompressEQMidFreqSpinBox->value());
+	slot.mid.q     = float(m_ui.CompressEQMidQSpinBox->value());
+	slot.mid.gain  = float(m_ui.CompressEQMidGainSpinBox->value());
+	slot.high.freq = float(m_ui.CompressEQHighFreqSpinBox->value());
+	slot.high.q    = float(m_ui.CompressEQHighQSpinBox->value());
+	slot.high.gain = float(m_ui.CompressEQHighGainSpinBox->value());
+
+	compressEQPresetChanged();
+}
+
+
+// Mark dirty whenever any spinbox changes.
+void synthv1widget_config::compressEQPresetChanged (void)
+{
+	++m_iDirtyEQPresets;
+
+	stabilize();
+}
+
+
 // stabilizer.
 void synthv1widget_config::stabilize (void)
 {
@@ -972,15 +1271,39 @@ void synthv1widget_config::stabilize (void)
 	m_ui.TuningKeyMapFileComboBox->setEnabled(bEnabled);
 	m_ui.TuningKeyMapFileToolButton->setEnabled(bEnabled);
 
+	// EQ preset controls.
+	const int iEQPreset
+		= m_ui.CompressEQPresetListWidget->currentRow();
+	const QString& sEQPreset
+		= m_ui.CompressEQPresetNameLineEdit->text();
+	bEnabled = (iEQPreset > 0 && iEQPreset < m_eq_presets.count());
+	m_ui.CompressEQPresetAddToolButton->setEnabled(
+		!sEQPreset.isEmpty() && compressEQPresetIndex(sEQPreset) < 0);
+	m_ui.CompressEQPresetDeleteToolButton->setEnabled(bEnabled);
+	m_ui.CompressEQPresetDefaultToolButton->setEnabled(
+		iEQPreset >= 0 && m_iDefaultEQPreset != iEQPreset);
+	m_ui.CompressEQAttackSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQReleaseSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQLowFreqSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQLowQSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQLowGainSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQMidFreqSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQMidQSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQMidGainSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQHighFreqSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQHighQSpinBox->setEnabled(bEnabled);
+	m_ui.CompressEQHighGainSpinBox->setEnabled(bEnabled);
+
 	const bool bValid
-		= (m_iDirtyCustom   > 0
-		|| m_iDirtyTuning   > 0
-		|| m_iDirtyControls > 0
-		|| m_iDirtyPrograms > 0
-		|| m_iDirtyPresets  > 0
+		= (m_iDirtyCustom    > 0
+		|| m_iDirtyTuning    > 0
+		|| m_iDirtyControls  > 0
+		|| m_iDirtyPrograms  > 0
+		|| m_iDirtyPresets   > 0
 		|| m_ui.PresetsTreeWidget->isDirtyPresets()
-		|| m_iDirtyOptions  > 0
-		|| m_iLoadPreset    > 0);
+		|| m_iDirtyEQPresets > 0
+		|| m_iDirtyOptions   > 0
+		|| m_iLoadPreset     > 0);
 	m_ui.DialogButtonBox->button(QDialogButtonBox::Ok)->setEnabled(bValid);
 }
 
@@ -1050,6 +1373,19 @@ void synthv1widget_config::accept (void)
 			// Reset dirty flag.
 			m_iDirtyPrograms = 0;
 		}
+	}
+
+	if (m_iDirtyEQPresets > 0) {
+		// Save Compress/EQ presets...
+		m_eq_presets.removeAt(0); // remove legacy slot.
+		pConfig->eq_presets = m_eq_presets;
+		pConfig->iDefaultEQPreset = m_iDefaultEQPreset;
+		pConfig->saveEQPresets();
+		// Reset compress/EQ live settings...
+		if (m_pSynthUi->compressEQPreset() > 0)
+			m_pSynthUi->setCompressEQPreset(m_iDefaultEQPreset + 1);
+		// Reset dirty flag.
+		m_iDirtyEQPresets = 0;
 	}
 
 	if (m_iDirtyPresets > 0 || m_ui.PresetsTreeWidget->isDirtyPresets()) {
@@ -1141,14 +1477,15 @@ void synthv1widget_config::reject (void)
 	bool bReject = true;
 
 	// Check if there's any pending changes...
-	if (m_iDirtyCustom   > 0 ||
-		m_iDirtyTuning   > 0 ||
-		m_iDirtyControls > 0 ||
-		m_iDirtyPrograms > 0 ||
-		m_iDirtyPresets  > 0 ||
+	if (m_iDirtyCustom    > 0 ||
+		m_iDirtyTuning    > 0 ||
+		m_iDirtyControls  > 0 ||
+		m_iDirtyPrograms  > 0 ||
+		m_iDirtyPresets   > 0 ||
 		m_ui.PresetsTreeWidget->isDirtyPresets() ||
-		m_iDirtyOptions  > 0 ||
-		m_iLoadPreset    > 0) {
+		m_iDirtyEQPresets > 0 ||
+		m_iDirtyOptions   > 0 ||
+		m_iLoadPreset     > 0) {
 		QMessageBox::StandardButtons buttons
 			= QMessageBox::Discard | QMessageBox::Cancel;
 		if (m_ui.DialogButtonBox->button(QDialogButtonBox::Ok)->isEnabled())

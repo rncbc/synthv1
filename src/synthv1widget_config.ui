@@ -26,8 +26,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>520</width>
-    <height>340</height>
+    <width>580</width>
+    <height>380</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -44,7 +44,7 @@
      </property>
      <widget class="QWidget" name="OptionsTab">
       <attribute name="title">
-       <string>&amp;Options</string>
+       <string>Options</string>
       </attribute>
       <attribute name="toolTip">
        <string>Options</string>
@@ -193,7 +193,7 @@
      </widget>
      <widget class="QWidget" name="PresetsTab">
       <attribute name="title">
-       <string>&amp;Presets</string>
+       <string>Presets</string>
       </attribute>
       <attribute name="toolTip">
        <string>Programs</string>
@@ -375,7 +375,7 @@
      </widget>
      <widget class="QWidget" name="ProgramsTab">
       <attribute name="title">
-       <string>&amp;Programs</string>
+       <string>Programs</string>
       </attribute>
       <attribute name="toolTip">
        <string>Programs</string>
@@ -574,7 +574,7 @@
      </widget>
      <widget class="QWidget" name="ControlsTab">
       <attribute name="title">
-       <string>&amp;Controllers</string>
+       <string>Controllers</string>
       </attribute>
       <attribute name="toolTip">
        <string>Controllers</string>
@@ -726,9 +726,611 @@
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="CompressEQTab">
+      <attribute name="title">
+       <string>Compress/EQ</string>
+      </attribute>
+      <attribute name="toolTip">
+       <string>Compressor/EQ Presets</string>
+      </attribute>
+      <layout class="QGridLayout">
+       <property name="spacing">
+        <number>4</number>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="CompressEQPresetNameTextLabel">
+         <property name="text">
+          <string>&amp;Preset:</string>
+         </property>
+         <property name="buddy">
+          <cstring>CompressEQPresetNameLineEdit</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="CompressEQPresetNameLineEdit">
+         <property name="toolTip">
+          <string>Compress/EQ preset name</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="2">
+        <widget class="QToolButton" name="CompressEQPresetAddToolButton">
+         <property name="minimumSize">
+          <size>
+           <width>60</width>
+           <height>22</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Add a new Compress/EQ preset</string>
+         </property>
+         <property name="text">
+          <string>&amp;Add</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0" colspan="2" rowspan="3">
+        <widget class="QListWidget" name="CompressEQPresetListWidget">
+         <property name="toolTip">
+          <string>Compress/EQ preset list</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="2">
+        <widget class="QToolButton" name="CompressEQPresetDeleteToolButton">
+         <property name="minimumSize">
+          <size>
+           <width>60</width>
+           <height>22</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Delete the selected Compress/EQ preset</string>
+         </property>
+         <property name="text">
+          <string>&amp;Delete</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="2">
+        <spacer>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item row="3" column="2">
+        <widget class="QToolButton" name="CompressEQPresetDefaultToolButton">
+         <property name="minimumSize">
+          <size>
+           <width>60</width>
+           <height>22</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Set selected Compress/EQ preset as the default assignment</string>
+         </property>
+         <property name="text">
+          <string>De&amp;fault</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="0" colspan="3">
+        <widget class="QGroupBox" name="CompressEQCompressorGroupBox">
+         <property name="alignment">
+          <set>Qt::AlignCenter|Qt::AlignVCenter</set>
+         </property>
+         <property name="title">
+          <string>Compressor</string>
+         </property>
+         <layout class="QHBoxLayout">
+          <property name="spacing">
+           <number>4</number>
+          </property>
+          <item>
+           <spacer>
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="CompressEQAttackTextLabel">
+            <property name="alignment">
+             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+            </property>
+            <property name="text">
+             <string>A&amp;ttack:</string>
+            </property>
+            <property name="buddy">
+             <cstring>CompressEQAttackSpinBox</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QDoubleSpinBox" name="CompressEQAttackSpinBox">
+            <property name="toolTip">
+             <string>Attack time (ms)</string>
+            </property>
+            <property name="suffix">
+             <string> ms</string>
+            </property>
+            <property name="minimum">
+             <double>0.0</double>
+            </property>
+            <property name="maximum">
+             <double>1000.0</double>
+            </property>
+            <property name="singleStep">
+             <double>0.1</double>
+            </property>
+            <property name="decimals">
+             <number>1</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer>
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="CompressEQReleaseTextLabel">
+            <property name="alignment">
+             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+            </property>
+            <property name="text">
+             <string>&amp;Release:</string>
+            </property>
+            <property name="buddy">
+             <cstring>CompressEQReleaseSpinBox</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QDoubleSpinBox" name="CompressEQReleaseSpinBox">
+            <property name="toolTip">
+             <string>Release time (ms)</string>
+            </property>
+            <property name="suffix">
+             <string> ms</string>
+            </property>
+            <property name="minimum">
+             <double>0.0</double>
+            </property>
+            <property name="maximum">
+             <double>1000.0</double>
+            </property>
+            <property name="singleStep">
+             <double>0.1</double>
+            </property>
+            <property name="decimals">
+             <number>1</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer>
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+	    </widget>
+       </item>
+       <item row="5" column="0" colspan="3">
+        <layout class="QHBoxLayout">
+         <item>
+          <spacer>
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="CompressEQLowGroupBox">
+           <property name="alignment">
+            <set>Qt::AlignCenter|Qt::AlignVCenter</set>
+           </property>
+           <property name="title">
+            <string>EQ &amp;Low band</string>
+           </property>
+           <layout class="QGridLayout">
+            <property name="spacing">
+             <number>4</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="CompressEQLowFreqTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Freq:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQLowFreqSpinBox">
+              <property name="toolTip">
+               <string>Low band frequency (Hz)</string>
+              </property>
+              <property name="suffix">
+               <string> Hz</string>
+              </property>
+              <property name="minimum">
+               <double>20.0</double>
+              </property>
+              <property name="maximum">
+               <double>2000.0</double>
+              </property>
+              <property name="singleStep">
+               <double>1.0</double>
+              </property>
+              <property name="decimals">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="CompressEQLowQTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Q:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQLowQSpinBox">
+              <property name="toolTip">
+               <string>Low band Q factor</string>
+              </property>
+              <property name="minimum">
+               <double>0.0</double>
+              </property>
+              <property name="maximum">
+               <double>10.0</double>
+              </property>
+              <property name="singleStep">
+               <double>0.1</double>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="CompressEQLowGainTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Gain:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQLowGainSpinBox">
+              <property name="toolTip">
+               <string>Low band gain (dB)</string>
+              </property>
+              <property name="suffix">
+               <string> dB</string>
+              </property>
+              <property name="minimum">
+               <double>-70.0</double>
+              </property>
+              <property name="maximum">
+               <double>6.0</double>
+              </property>
+              <property name="singleStep">
+               <double>0.1</double>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <spacer>
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="CompressEQMidGroupBox">
+           <property name="alignment">
+            <set>Qt::AlignCenter|Qt::AlignVCenter</set>
+           </property>
+           <property name="title">
+            <string>EQ &amp;Mid band</string>
+           </property>
+           <layout class="QGridLayout">
+            <property name="spacing">
+             <number>4</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="CompressEQMidFreqTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Freq:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQMidFreqSpinBox">
+              <property name="toolTip">
+               <string>Mid band frequency (Hz)</string>
+              </property>
+              <property name="suffix">
+               <string> Hz</string>
+              </property>
+              <property name="minimum">
+               <double>200.0</double>
+              </property>
+              <property name="maximum">
+               <double>8000.0</double>
+              </property>
+              <property name="singleStep">
+               <double>10.0</double>
+              </property>
+              <property name="decimals">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="CompressEQMidQTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Q:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQMidQSpinBox">
+              <property name="toolTip">
+               <string>Mid band Q factor</string>
+              </property>
+              <property name="minimum">
+               <double>0.0</double>
+              </property>
+              <property name="maximum">
+               <double>10.0</double>
+              </property>
+              <property name="singleStep">
+               <double>0.1</double>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="CompressEQMidGainTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Gain:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQMidGainSpinBox">
+              <property name="toolTip">
+               <string>Mid band gain (dB)</string>
+              </property>
+              <property name="suffix">
+               <string> dB</string>
+              </property>
+              <property name="minimum">
+               <double>-70.0</double>
+              </property>
+              <property name="maximum">
+               <double>6.0</double>
+              </property>
+              <property name="singleStep">
+               <double>0.1</double>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <spacer>
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="CompressEQHighGroupBox">
+           <property name="alignment">
+            <set>Qt::AlignCenter|Qt::AlignVCenter</set>
+           </property>
+           <property name="title">
+            <string>EQ &amp;High band</string>
+           </property>
+           <layout class="QGridLayout">
+            <property name="spacing">
+             <number>4</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="CompressEQHighFreqTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Freq:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQHighFreqSpinBox">
+              <property name="toolTip">
+               <string>High band frequency (Hz)</string>
+              </property>
+              <property name="suffix">
+               <string> Hz</string>
+              </property>
+              <property name="minimum">
+               <double>1000.0</double>
+              </property>
+              <property name="maximum">
+               <double>20000.0</double>
+              </property>
+              <property name="singleStep">
+               <double>100.0</double>
+              </property>
+              <property name="decimals">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="CompressEQHighQTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Q:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQHighQSpinBox">
+              <property name="toolTip">
+               <string>High band Q factor</string>
+              </property>
+              <property name="minimum">
+               <double>0.0</double>
+              </property>
+              <property name="maximum">
+               <double>10.0</double>
+              </property>
+              <property name="singleStep">
+               <double>0.1</double>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="CompressEQHighGainTextLabel">
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+              <property name="text">
+               <string>Gain:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QDoubleSpinBox" name="CompressEQHighGainSpinBox">
+              <property name="toolTip">
+               <string>High band gain (dB)</string>
+              </property>
+              <property name="suffix">
+               <string> dB</string>
+              </property>
+              <property name="minimum">
+               <double>-70.0</double>
+              </property>
+              <property name="maximum">
+               <double>6.0</double>
+              </property>
+              <property name="singleStep">
+               <double>0.1</double>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <spacer>
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
      <widget class="QWidget" name="TuningTab">
       <attribute name="title">
-       <string>&amp;Tuning</string>
+       <string>Tuning</string>
       </attribute>
       <attribute name="toolTip">
        <string>Tuning</string>
@@ -1291,6 +1893,23 @@
   <tabstop>ControlsDeleteToolButton</tabstop>
   <tabstop>ControlsTreeWidget</tabstop>
   <tabstop>ControlsEnabledCheckBox</tabstop>
+  <tabstop>CompressEQTab</tabstop>
+  <tabstop>CompressEQPresetNameLineEdit</tabstop>
+  <tabstop>CompressEQPresetAddToolButton</tabstop>
+  <tabstop>CompressEQPresetListWidget</tabstop>
+  <tabstop>CompressEQPresetDeleteToolButton</tabstop>
+  <tabstop>CompressEQPresetDefaultToolButton</tabstop>
+  <tabstop>CompressEQAttackSpinBox</tabstop>
+  <tabstop>CompressEQReleaseSpinBox</tabstop>
+  <tabstop>CompressEQLowFreqSpinBox</tabstop>
+  <tabstop>CompressEQLowQSpinBox</tabstop>
+  <tabstop>CompressEQLowGainSpinBox</tabstop>
+  <tabstop>CompressEQMidFreqSpinBox</tabstop>
+  <tabstop>CompressEQMidQSpinBox</tabstop>
+  <tabstop>CompressEQMidGainSpinBox</tabstop>
+  <tabstop>CompressEQHighFreqSpinBox</tabstop>
+  <tabstop>CompressEQHighQSpinBox</tabstop>
+  <tabstop>CompressEQHighGainSpinBox</tabstop>
   <tabstop>TuningEnabledCheckBox</tabstop>
   <tabstop>TuningRefNoteComboBox</tabstop>
   <tabstop>TuningRefPitchSpinBox</tabstop>

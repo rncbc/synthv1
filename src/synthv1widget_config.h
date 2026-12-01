@@ -25,6 +25,7 @@
 #include "synthv1_config.h"
 
 #include <QDialog>
+#include <QList>
 
 
 // forward decls.
@@ -98,6 +99,14 @@ protected slots:
 	void tuningScaleFileClicked();
 	void tuningKeyMapFileClicked();
 
+	void compressEQPresetNameChanged(const QString& sName);
+	void compressEQPresetCurrentChanged();
+	void compressEQPresetAddItem();
+	void compressEQPresetDeleteItem();
+	void compressEQPresetDefaultItem();
+	void compressEQPresetItemChanged();
+	void compressEQPresetChanged();
+
 	void customChanged();
 	void tuningChanged();
 	void controlsChanged();
@@ -115,6 +124,12 @@ protected slots:
 	void reject();
 
 protected:
+
+	// Compress/EQ preset helpers (not slots).
+	void compressEQPresetRefresh();
+
+	void compressEQPreset(synthv1_eq_preset& slot, const QString& sName) const;
+	int compressEQPresetIndex(const QString& sName) const;
 
 	// Custom color/style themes settlers.
 	void resetCustomColorThemes(const QString& sCustomColorTheme);
@@ -152,6 +167,7 @@ private:
 	int m_iDirtyControls;
 	int m_iDirtyPrograms;
 	int m_iDirtyPresets;
+	int m_iDirtyEQPresets;
 	int m_iDirtyOptions;
 
 	// Programs/preset related stuff...
@@ -159,6 +175,11 @@ private:
 
 	int		m_iLoadPreset;
 	QString m_sSavePreset;
+
+	// EQ presets — dialog-local copy.
+	QList<synthv1_eq_preset> m_eq_presets;
+
+	int m_iDefaultEQPreset;
 };
 
 
