@@ -6,6 +6,8 @@ ChangeLog
 
 GIT HEAD
 
+- Add a brand new "Compress/EQ" preset/slot management tab to
+  Help/Configure... dialog. (EXPERIMENTAL)
 - Avoid asking twice to replace already existing preset files.
 - Fixed again keymap-file setter on micro-tuning loader.
 - LV2 Plug-in: let Qt dispatch host events in modal dialogs.

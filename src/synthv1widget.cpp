@@ -1099,6 +1099,15 @@ void synthv1widget::updateParamEx ( synthv1::ParamIndex index, float fValue )
 		m_ui.StatusBar->keybd()->setVelocity(vel);
 		break;
 	}
+	case synthv1::DYN1_COMPRESS:
+		if (fValue > 0.5f) {
+			synthv1_config *pConfig = synthv1_config::getInstance();
+			if (pConfig) {
+				const int iCompressEQPreset = pConfig->iDefaultEQPreset + 1;
+				updateParam(synthv1::DYN1_COMPRESS, float(iCompressEQPreset));
+			}
+		}
+		break;
 	default:
 		break;
 	}
