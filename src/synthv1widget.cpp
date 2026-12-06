@@ -1350,6 +1350,12 @@ void synthv1widget::clearPreset (void)
 }
 
 
+void synthv1widget::setPresetPlaceholder ( const QString& sPreset )
+{
+	m_ui.Preset->setPresetPlaceholder(sPreset);
+}
+
+
 // Preset renewal.
 void synthv1widget::newPreset (void)
 {

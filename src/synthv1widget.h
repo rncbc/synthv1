@@ -69,6 +69,7 @@ public:
 	void initPreset();
 	// Preset clear.
 	void clearPreset();
+	void setPresetPlaceholder(const QString& sPreset);
 
 	// Dirty close prompt,
 	bool queryClose();
@@ -83,8 +84,8 @@ public:
 public slots:
 
 	// Preset file I/O.
-	bool loadPreset(const QString& sPreset, const QString& sPresetFile);
-	bool savePreset(const QString& sPreset, const QString& sPresetFile);
+	virtual bool loadPreset(const QString& sPreset, const QString& sPresetFile);
+	virtual bool savePreset(const QString& sPreset, const QString& sPresetFile);
 
 	// Direct note-on/off slot.
 	void directNoteOn(int iNote, int iVelocity);
@@ -92,7 +93,7 @@ public slots:
 protected slots:
 
 	// Preset renewal.
-	void newPreset();
+	virtual void newPreset();
 
 	// Param knob (widget) slots.
 	void paramChanged(float fValue);

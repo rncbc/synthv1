@@ -107,6 +107,7 @@ synthv1widget_lv2::synthv1widget_lv2 ( synthv1_lv2 *pSynth,
 	}
 
 	// Initialize (user) interface stuff...
+	m_pSynth = pSynth;
 	m_pSynthUi = new synthv1_lv2ui(pSynth, controller, write_function);
 
 #ifdef CONFIG_LV2_UI_EXTERNAL
@@ -118,6 +119,7 @@ synthv1widget_lv2::synthv1widget_lv2 ( synthv1_lv2 *pSynth,
 
 	// Initialise preset stuff...
 	clearPreset();
+	updatePresetPlaceholder();
 
 	// Initial update, always...
 	//resetParamValues();
@@ -203,6 +205,67 @@ void synthv1widget_lv2::updateParam (
 	synthv1::ParamIndex index, float fValue ) const
 {
 	m_pSynthUi->write_function(index, fValue);
+}
+
+void synthv1widget_lv2::newPreset (void)
+{
+	synthv1widget::newPreset();
+
+	if (m_pSynth) {
+		m_pSynth->setPresetName(QString());
+		m_pSynth->setPresetDirty(false);
+		setPresetPlaceholder(QString());
+	}
+}
+
+bool synthv1widget_lv2::loadPreset (
+	const QString& sPreset, const QString& sPresetFile )
+{
+	const bool bLoad = synthv1widget::loadPreset(sPreset, sPresetFile);
+
+	if (bLoad && m_pSynth) {
+		m_pSynth->setPresetName(sPreset);
+		m_pSynth->setPresetDirty(false);
+		updatePresetPlaceholder();
+	}
+
+	return bLoad;
+}
+
+bool synthv1widget_lv2::savePreset (
+	const QString& sPreset, const QString& sPresetFile )
+{
+	const bool bSave = synthv1widget::savePreset(sPreset, sPresetFile);
+
+	if (bSave && m_pSynth) {
+		m_pSynth->setPresetName(sPreset);
+		m_pSynth->setPresetDirty(false);
+		setPresetPlaceholder(sPreset);
+	}
+
+	return bSave;
+}
+
+void synthv1widget_lv2::updateDirtyPreset ( bool bDirtyPreset )
+{
+	synthv1widget::updateDirtyPreset(bDirtyPreset);
+
+	if (m_pSynth) {
+		m_pSynth->setPresetDirty(bDirtyPreset);
+		updatePresetPlaceholder();
+	}
+}
+
+void synthv1widget_lv2::updatePresetPlaceholder (void)
+{
+	if (m_pSynth == nullptr)
+		return;
+
+	QString sPlaceholder = m_pSynth->presetName();
+	if (!sPlaceholder.isEmpty())
+		sPlaceholder += (m_pSynth->isPresetDirty() ? " [State MOD]" : " [State]");
+
+	setPresetPlaceholder(sPlaceholder);
 }
 
 

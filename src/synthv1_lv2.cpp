@@ -464,7 +464,7 @@ static LV2_State_Status synthv1_lv2_state_save ( LV2_Handle instance,
 
 	// FIXME: At this time, only micro-tonal (aka. tuning) settings
 	// are posed to be saved into some XML chunk as state...
-	if (!pPlugin->isTuningEnabled())
+	if (!pPlugin->isTuningEnabled() && pPlugin->presetName().isEmpty())
 		return LV2_STATE_SUCCESS;
 
 	// Save state as XML chunk...
@@ -549,6 +549,10 @@ static LV2_State_Status synthv1_lv2_state_restore ( LV2_Handle instance,
 					continue;
 				if (eChild.tagName() == "tuning")
 					synthv1_param::loadTuning(pPlugin, eChild);
+				if (eChild.tagName() == "preset") {
+					pPlugin->setPresetName(eChild.attribute("name"));
+					pPlugin->setPresetDirty(eChild.attribute("dirty").toInt() > 0);
+				}
 			}
 		}
 	}
@@ -609,8 +613,10 @@ void synthv1_lv2::select_program ( uint32_t bank, uint32_t program )
 #endif	// CONFIG_LV2_PROGRAMS
 
 
-void synthv1_lv2::updatePreset ( bool /*bDirty*/ )
+void synthv1_lv2::updatePreset ( bool bDirty )
 {
+	m_bPresetDirty = bDirty;
+
 	if (m_schedule /*&& bDirty*/) {
 		synthv1_lv2_worker_message mesg;
 		mesg.atom.type = m_urids.state_StateChanged;
