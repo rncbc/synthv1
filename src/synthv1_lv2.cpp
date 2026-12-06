@@ -490,6 +490,14 @@ static LV2_State_Status synthv1_lv2_state_save ( LV2_Handle instance,
 	synthv1_param::saveTuning(pPlugin, doc, eTuning);
 	eState.appendChild(eTuning);
 
+	if (!pPlugin->presetName().isEmpty()) {
+		QDomElement ePreset = doc.createElement("preset");
+		ePreset.setAttribute("name", pPlugin->presetName());
+		if (pPlugin->isPresetDirty())
+			ePreset.setAttribute("dirty", "1");
+		eState.appendChild(ePreset);
+	}
+
 	doc.appendChild(eState);
 
 	const QByteArray data(doc.toByteArray());
@@ -615,7 +623,8 @@ void synthv1_lv2::select_program ( uint32_t bank, uint32_t program )
 
 void synthv1_lv2::updatePreset ( bool bDirty )
 {
-	m_bPresetDirty = bDirty;
+	if (bDirty && !m_sPresetName.isEmpty())
+		m_bPresetDirty = true;
 
 	if (m_schedule /*&& bDirty*/) {
 		synthv1_lv2_worker_message mesg;

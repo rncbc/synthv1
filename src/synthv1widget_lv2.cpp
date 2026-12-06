@@ -251,7 +251,8 @@ void synthv1widget_lv2::updateDirtyPreset ( bool bDirtyPreset )
 	synthv1widget::updateDirtyPreset(bDirtyPreset);
 
 	if (m_pSynth) {
-		m_pSynth->setPresetDirty(bDirtyPreset);
+		if (bDirtyPreset && !m_pSynth->presetName().isEmpty())
+			m_pSynth->setPresetDirty(true);
 		updatePresetPlaceholder();
 	}
 }
@@ -262,8 +263,8 @@ void synthv1widget_lv2::updatePresetPlaceholder (void)
 		return;
 
 	QString sPlaceholder = m_pSynth->presetName();
-	if (!sPlaceholder.isEmpty())
-		sPlaceholder += (m_pSynth->isPresetDirty() ? " [State MOD]" : " [State]");
+	if (!sPlaceholder.isEmpty() && m_pSynth->isPresetDirty())
+		sPlaceholder += '*';
 
 	setPresetPlaceholder(sPlaceholder);
 }
