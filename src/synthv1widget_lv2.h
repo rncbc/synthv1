@@ -45,6 +45,9 @@ public:
 	void port_event(uint32_t port_index,
 		uint32_t buffer_size, uint32_t format, const void *buffer);
 
+	bool loadPreset(const QString& sPreset, const QString& sPresetFile) override;
+	bool savePreset(const QString& sPreset, const QString& sPresetFile) override;
+
 #ifdef CONFIG_LV2_UI_EXTERNAL
 	void setExternalHost(LV2_External_UI_Host *external_host);
 	const LV2_External_UI_Host *externalHost() const;
@@ -64,10 +67,14 @@ protected:
 
 	// Close event handler.
 	void closeEvent(QCloseEvent *pCloseEvent);
+	void newPreset() override;
+	void updateDirtyPreset(bool bDirtyPreset) override;
+	void updatePresetPlaceholder();
 
 private:
 
 	// Instance variables.
+	synthv1_lv2   *m_pSynth;
 	synthv1_lv2ui *m_pSynthUi;
 
 #ifdef CONFIG_LV2_UI_EXTERNAL

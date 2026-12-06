@@ -50,6 +50,8 @@
 #include "lv2_port_change_request.h"
 #endif
 
+#include <QString>
+
 // Forward decls.
 class QApplication;
 
@@ -98,6 +100,11 @@ public:
 	static void qapp_cleanup();
 
 	static QApplication *qapp_instance();
+	void setPresetName(const QString& sPresetName) { m_sPresetName = sPresetName; }
+	const QString& presetName() const { return m_sPresetName; }
+
+	void setPresetDirty(bool bDirty) { m_bPresetDirty = bDirty; }
+	bool isPresetDirty() const { return m_bPresetDirty; }
 
 protected:
 
@@ -172,6 +179,9 @@ private:
 
 	float **m_ins;
 	float **m_outs;
+
+	QString m_sPresetName;
+	bool    m_bPresetDirty = false;
 
 #ifdef CONFIG_LV2_PROGRAMS
 	LV2_Program_Descriptor m_program;

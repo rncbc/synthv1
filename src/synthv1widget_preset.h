@@ -51,6 +51,8 @@ public:
 	void setPreset(const QString& sPreset);
 	QString preset() const;
 
+	void setPresetPlaceholder(const QString& sPreset);
+
 	void setDirtyPreset(bool bDirtyPreset);
 	bool isDirtyPreset() const;
 

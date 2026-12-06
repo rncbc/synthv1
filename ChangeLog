@@ -6,6 +6,8 @@ ChangeLog
 
 GIT HEAD
 
+- Preset placeholder: state based on preset name (by G3N-es)
+  (GH PR#29) (EXPERIMENTAL)
 - Add a brand new "Compress/EQ" preset/slot management tab to
   Help/Configure... dialog. (EXPERIMENTAL)
 - Avoid asking twice to replace already existing preset files.
