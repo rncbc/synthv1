@@ -196,6 +196,7 @@ void synthv1widget_lv2::port_event ( uint32_t port_index,
 			= synthv1::ParamIndex(port_index - synthv1_lv2::ParamBase);
 		const float fValue = *(float *) buffer;
 		setParamValue(index, fValue);
+		updatePresetPlaceholder();
 	}
 }
 
